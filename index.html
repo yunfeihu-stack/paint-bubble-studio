@@ -1,0 +1,1228 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jewel Bloom — 试玩关卡导入与 AppLovin 导出平台</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: radial-gradient(circle at 60% 20%, #242836 0%, #12141c 100%);
+        color: #f3f4f6;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", sans-serif;
+        display: flex;
+      }
+
+      /* Left Studio Panel */
+      .studio-panel {
+        width: 336px;
+        flex-shrink: 0;
+        height: 100%;
+        background: rgba(20, 23, 32, 0.94);
+        border-right: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        transition: margin-left 200ms ease;
+      }
+      .studio-panel.collapsed {
+        margin-left: -336px;
+      }
+      .panel-header {
+        padding: 14px 16px 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .panel-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .panel-title .pill {
+        font-size: 10px;
+        font-weight: 600;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgba(52, 211, 153, 0.18);
+        color: #6ee7b7;
+        border: 1px solid rgba(52, 211, 153, 0.35);
+      }
+      .panel-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .panel-body::-webkit-scrollbar {
+        width: 6px;
+      }
+      .panel-body::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 999px;
+      }
+      .section {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .section-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: #9ca3af;
+        letter-spacing: 0.03em;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .dropzone {
+        border: 1.5px dashed rgba(255, 255, 255, 0.22);
+        border-radius: 12px;
+        padding: 12px;
+        background: rgba(255, 255, 255, 0.04);
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 140ms ease, background 140ms ease;
+      }
+      .dropzone:hover,
+      .dropzone.dragover {
+        border-color: #34d399;
+        background: rgba(52, 211, 153, 0.08);
+      }
+      .dropzone-main {
+        font-size: 12px;
+        font-weight: 600;
+        color: #f3f4f6;
+      }
+      .dropzone-sub {
+        margin-top: 3px;
+        font-size: 11px;
+        color: #9ca3af;
+      }
+      .dropzone input[type="file"] {
+        display: none;
+      }
+      .status-note {
+        font-size: 11px;
+        line-height: 1.4;
+        padding: 7px 10px;
+        border-radius: 8px;
+        background: rgba(52, 211, 153, 0.12);
+        border: 1px solid rgba(52, 211, 153, 0.25);
+        color: #a7f3d0;
+      }
+      .status-note.error {
+        background: rgba(248, 113, 113, 0.14);
+        border-color: rgba(248, 113, 113, 0.35);
+        color: #fecaca;
+      }
+      .row-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .field label {
+        font-size: 11px;
+        color: #9ca3af;
+      }
+      .field input {
+        width: 100%;
+        padding: 6px 9px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.06);
+        color: #fff;
+        font-size: 12px;
+        outline: none;
+      }
+      .field input:focus {
+        border-color: #34d399;
+      }
+      .palette-list {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+      }
+      .swatch-item {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 7px;
+        border-radius: 9px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .swatch-item input[type="color"] {
+        width: 24px;
+        height: 24px;
+        border: none;
+        border-radius: 50%;
+        background: transparent;
+        cursor: pointer;
+        padding: 0;
+        flex-shrink: 0;
+      }
+      .swatch-item input[type="color"]::-webkit-color-swatch-wrapper {
+        padding: 0;
+      }
+      .swatch-item input[type="color"]::-webkit-color-swatch {
+        border: 1.5px solid rgba(255, 255, 255, 0.45);
+        border-radius: 50%;
+      }
+      .swatch-meta {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        line-height: 1.2;
+      }
+      .swatch-num {
+        font-size: 11px;
+        font-weight: 700;
+        color: #f3f4f6;
+      }
+      .swatch-sub {
+        font-size: 10px;
+        color: #9ca3af;
+        font-variant-numeric: tabular-nums;
+      }
+      .panel-footer {
+        padding: 12px 16px 14px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        background: rgba(16, 18, 26, 0.96);
+      }
+      .filename-preview {
+        font-size: 10px;
+        color: #9ca3af;
+        word-break: break-all;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        background: rgba(255, 255, 255, 0.04);
+        padding: 6px 8px;
+        border-radius: 7px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .export-primary {
+        width: 100%;
+        padding: 9px 12px;
+        border: none;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+        transition: transform 100ms ease, filter 140ms ease;
+      }
+      .export-primary:hover {
+        filter: brightness(1.08);
+      }
+      .export-primary:active {
+        transform: scale(0.98);
+      }
+      .link-btn {
+        background: none;
+        border: none;
+        color: #6ee7b7;
+        font-size: 11px;
+        cursor: pointer;
+        text-decoration: underline;
+      }
+
+      /* Right Live Preview Stage */
+      .stage {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 12px 16px;
+        position: relative;
+      }
+      .toolbar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 7px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(10px);
+        font-size: 12px;
+        color: #e5e7eb;
+        flex-shrink: 0;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 600;
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #34d399;
+        box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+      }
+      .dim {
+        color: #9ca3af;
+        font-variant-numeric: tabular-nums;
+      }
+      .sep {
+        width: 1px;
+        height: 14px;
+        background: rgba(255, 255, 255, 0.16);
+      }
+      .btn,
+      .lang-select {
+        appearance: none;
+        border: none;
+        background: rgba(255, 255, 255, 0.1);
+        color: #f9fafb;
+        font-size: 12px;
+        font-weight: 500;
+        padding: 4px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background 140ms ease, transform 100ms ease;
+      }
+      .lang-select option {
+        background: #1f2430;
+        color: #f9fafb;
+      }
+      .btn:hover,
+      .lang-select:hover {
+        background: rgba(255, 255, 255, 0.18);
+      }
+      .btn:active {
+        transform: scale(0.96);
+      }
+      .btn.active {
+        background: #34d399;
+        color: #0b1220;
+        font-weight: 700;
+      }
+      .phone-shell {
+        position: relative;
+        padding: 10px;
+        border-radius: 36px;
+        background: linear-gradient(145deg, #2d3140 0%, #161820 100%);
+        box-shadow:
+          0 28px 70px rgba(0, 0, 0, 0.6),
+          0 0 0 1px rgba(255, 255, 255, 0.12),
+          inset 0 1px 1px rgba(255, 255, 255, 0.16);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .screen-wrap {
+        width: min(calc((100vh - 86px) * 9 / 16), calc(100vw - 380px), 440px);
+        aspect-ratio: 9 / 16;
+        border-radius: 26px;
+        overflow: hidden;
+        background: #f6f4ef;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+        position: relative;
+        transition: width 180ms ease;
+      }
+      .studio-panel.collapsed + .stage .screen-wrap {
+        width: min(calc((100vh - 86px) * 9 / 16), calc(100vw - 56px), 450px);
+      }
+      .screen-wrap.landscape {
+        width: min(calc(100vw - 384px), calc((100vh - 86px) * 16 / 9), 780px);
+        aspect-ratio: 16 / 9;
+      }
+      .studio-panel.collapsed + .stage .screen-wrap.landscape {
+        width: min(calc(100vw - 56px), calc((100vh - 86px) * 16 / 9), 800px);
+      }
+      .notch-pill {
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 92px;
+        height: 22px;
+        border-radius: 999px;
+        background: #111318;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+        pointer-events: none;
+        z-index: 10;
+      }
+      .screen-wrap.landscape .notch-pill {
+        top: 50%;
+        left: 8px;
+        transform: translateY(-50%);
+        width: 22px;
+        height: 92px;
+      }
+      iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        display: block;
+        background: #f6f4ef;
+      }
+
+      /* AES-256-GCM Password Gate Overlay */
+      .auth-gate {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: radial-gradient(circle at 50% 25%, #23283a 0%, #0f1118 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .auth-gate.hidden {
+        display: none;
+      }
+      .auth-card {
+        width: 100%;
+        max-width: 360px;
+        padding: 28px 24px 24px;
+        border-radius: 20px;
+        background: rgba(24, 28, 40, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        text-align: center;
+      }
+      .auth-badge {
+        display: inline-flex;
+        align-self: center;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 11px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        color: #6ee7b7;
+        background: rgba(52, 211, 153, 0.14);
+        border: 1px solid rgba(52, 211, 153, 0.3);
+      }
+      .auth-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #fff;
+      }
+      .auth-sub {
+        font-size: 12px;
+        color: #9ca3af;
+        line-height: 1.5;
+      }
+      .auth-form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 4px;
+      }
+      .auth-input {
+        width: 100%;
+        padding: 11px 14px;
+        border-radius: 11px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.06);
+        color: #fff;
+        font-size: 14px;
+        outline: none;
+        text-align: center;
+        letter-spacing: 0.04em;
+      }
+      .auth-input:focus {
+        border-color: #34d399;
+      }
+      .auth-btn {
+        width: 100%;
+        padding: 11px 14px;
+        border: none;
+        border-radius: 11px;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28);
+      }
+      .auth-btn:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      .auth-error {
+        min-height: 16px;
+        font-size: 12px;
+        color: #fca5a5;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Encrypted Access Gate -->
+    <div id="auth-gate" class="auth-gate">
+      <div class="auth-card">
+        <span class="auth-badge">🔒 AES-256 加密保护</span>
+        <div class="auth-title">Jewel Bloom 试玩工作台</div>
+        <div class="auth-sub">请输入访问密码以解密并进入工作台</div>
+        <form id="auth-form" class="auth-form">
+          <input
+            id="auth-password"
+            class="auth-input"
+            type="password"
+            placeholder="请输入访问密码"
+            autocomplete="current-password"
+            required
+          />
+          <button id="auth-submit" class="auth-btn" type="submit">解锁进入</button>
+        </form>
+        <div id="auth-error" class="auth-error"></div>
+      </div>
+    </div>
+    <!-- Left Level Import & Export Studio Panel -->
+    <aside id="studio-panel" class="studio-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span>关卡模版工作台</span>
+          <span class="pill">AppLovin</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button id="reset-default-btn" class="link-btn" type="button" title="恢复默认蘑菇屋关卡">恢复默认</button>
+          <button id="lock-btn" class="link-btn" type="button" style="color:#fca5a5;" title="锁定工作台">锁定</button>
+        </div>
+      </div>
+
+      <div class="panel-body">
+        <!-- 1. Import Pattern JSON -->
+        <div class="section">
+          <div class="section-label">
+            <span>1. 导入图案 JSON</span>
+            <span id="grid-meta">31 × 30 · 10色</span>
+          </div>
+          <label id="json-dropzone" class="dropzone">
+            <div class="dropzone-main">点击或拖拽 level_XXXX.json 到此处</div>
+            <div class="dropzone-sub">支持标准 layoutSize/layout 格式或二维 grid JSON</div>
+            <input id="json-file-input" type="file" accept=".json,application/json" />
+          </label>
+          <div id="status-note" class="status-note">当前已加载：默认关卡 4629（Mushroom House）</div>
+        </div>
+
+        <!-- 2. Optional Endcard Artwork PNG -->
+        <div class="section">
+          <div class="section-label">
+            <span>2. 完成图 PNG（可选 · 自动吸色 & 弹窗图）</span>
+            <button id="clear-img-btn" class="link-btn" type="button" style="display:none">清除图片</button>
+          </div>
+          <label id="img-dropzone" class="dropzone">
+            <div id="img-drop-main" class="dropzone-main">点击或拖拽完成图 PNG / JPG（可选）</div>
+            <div class="dropzone-sub">上传后自动吸取各色块真实颜色并同步替换结尾弹窗图；不传则自动生成像素成品图</div>
+            <input id="img-file-input" type="file" accept="image/png,image/jpeg,image/webp" />
+          </label>
+        </div>
+
+        <!-- 3. Level Settings -->
+        <div class="section">
+          <div class="section-label"><span>3. 关卡参数</span></div>
+          <div class="row-2">
+            <div class="field">
+              <label for="level-id-input">关卡号（用于导出命名）</label>
+              <input id="level-id-input" type="text" value="4629" placeholder="例如 4629" />
+            </div>
+            <div class="field">
+              <label for="redirect-after-input">完成几色后跳转商店</label>
+              <input id="redirect-after-input" type="number" min="1" max="20" value="5" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Editable Color Palette -->
+        <div class="section">
+          <div class="section-label">
+            <span>4. 色盘微调（点击色块可直接改色）</span>
+            <button id="resample-btn" class="link-btn" type="button" style="display:none">从图片重新吸色</button>
+          </div>
+          <div id="palette-list" class="palette-list"></div>
+        </div>
+      </div>
+
+      <div class="panel-footer">
+        <div id="filename-preview" class="filename-preview"></div>
+        <button id="export-btn" class="export-primary" type="button">一键导出 AppLovin 单文件 HTML</button>
+      </div>
+    </aside>
+
+    <!-- Right Interactive Phone Preview Stage -->
+    <main class="stage">
+      <div class="toolbar">
+        <button id="toggle-panel-btn" class="btn" type="button">收起工作台</button>
+        <span class="sep"></span>
+        <span class="badge"><span class="dot"></span><span id="orient-label">9:16 竖屏</span></span>
+        <span id="size-readout" class="dim">9:16</span>
+        <span class="sep"></span>
+        <button id="portrait-btn" class="btn active" type="button">竖屏 9:16</button>
+        <button id="landscape-btn" class="btn" type="button">横屏 16:9</button>
+        <span class="sep"></span>
+        <select id="lang-select" class="lang-select" title="切换预览语言（实际投放自动匹配设备语言）">
+          <option value="">自动（设备语言）</option>
+          <option value="en">English</option>
+          <option value="zh-CN">简体中文</option>
+          <option value="zh-TW">繁體中文</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+          <option value="es">Español</option>
+          <option value="pt">Português</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+          <option value="ru">Русский</option>
+          <option value="ar">العربية</option>
+        </select>
+        <button id="reload-btn" class="btn" type="button">重新开始</button>
+      </div>
+
+      <div class="phone-shell">
+        <div id="screen" class="screen-wrap">
+          <div class="notch-pill" aria-hidden="true"></div>
+          <iframe
+            id="playable-frame"
+            title="Jewel Bloom Playable Preview"
+            allow="autoplay"
+          ></iframe>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      // Known tile ID -> color defaults from level 4629 + vivid fallback palette for arbitrary new tile IDs
+      const KNOWN_TILE_HEX = {
+        16: '#DE3A3A',
+        15: '#961A4A',
+        29: '#F0C084',
+        30: '#EFE8D8',
+        9: '#6EB8F5',
+        26: '#262C38',
+        23: '#E99B2D',
+        21: '#A6541D',
+        3: '#95B53A',
+        2: '#2B6834',
+      };
+      const FALLBACK_PALETTE = [
+        '#E5484D', '#3B82F6', '#F59E0B', '#10B981', '#8B5CF6',
+        '#EC4899', '#06B6D4', '#84CC16', '#F97316', '#6366F1',
+        '#14B8A6', '#D946EF', '#EAB308', '#EF4444', '#22C55E',
+        '#0EA5E9', '#A855F7', '#F43F5E', '#64748B', '#78350F',
+      ];
+
+      // Color math helpers to derive full BeadColor shading tokens from a single baseHex
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        const num = parseInt(clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean, 16);
+        return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+      }
+      function rgbToHex(r, g, b) {
+        const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+        return '#' + [clamp(r), clamp(g), clamp(b)].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+      }
+      function mixRgb(a, b, t) {
+        return {
+          r: a.r + (b.r - a.r) * t,
+          g: a.g + (b.g - a.g) * t,
+          b: a.b + (b.b - a.b) * t,
+        };
+      }
+      function buildBeadColor(id, num, baseHex, count) {
+        const rgb = hexToRgb(baseHex);
+        const white = { r: 255, g: 255, b: 255 };
+        const black = { r: 0, g: 0, b: 0 };
+        const lum = (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255;
+        const top = mixRgb(rgb, white, 0.24);
+        const light = mixRgb(rgb, white, 0.45);
+        const bot = mixRgb(rgb, black, 0.22);
+        const dark = mixRgb(rgb, black, 0.42);
+        const guide = mixRgb(rgb, white, 0.34);
+        return {
+          id,
+          num,
+          name: `Color ${num}`,
+          baseHex: rgbToHex(rgb.r, rgb.g, rgb.b),
+          topHex: rgbToHex(top.r, top.g, top.b),
+          botHex: rgbToHex(bot.r, bot.g, bot.b),
+          lightHex: rgbToHex(light.r, light.g, light.b),
+          darkHex: rgbToHex(dark.r, dark.g, dark.b),
+          guideHex: rgbToHex(guide.r, guide.g, guide.b),
+          greyBase: Math.round(115 + lum * 115),
+          count,
+          isLight: lum > 0.68,
+        };
+      }
+      function getTodayYYMMDD() {
+        const now = new Date();
+        return `${String(now.getFullYear()).slice(-2)}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+      }
+
+      // DOM elements
+      const studioPanel = document.getElementById('studio-panel');
+      const togglePanelBtn = document.getElementById('toggle-panel-btn');
+      const resetDefaultBtn = document.getElementById('reset-default-btn');
+      const jsonDropzone = document.getElementById('json-dropzone');
+      const jsonFileInput = document.getElementById('json-file-input');
+      const imgDropzone = document.getElementById('img-dropzone');
+      const imgFileInput = document.getElementById('img-file-input');
+      const imgDropMain = document.getElementById('img-drop-main');
+      const clearImgBtn = document.getElementById('clear-img-btn');
+      const resampleBtn = document.getElementById('resample-btn');
+      const statusNote = document.getElementById('status-note');
+      const gridMeta = document.getElementById('grid-meta');
+      const levelIdInput = document.getElementById('level-id-input');
+      const redirectAfterInput = document.getElementById('redirect-after-input');
+      const paletteList = document.getElementById('palette-list');
+      const filenamePreview = document.getElementById('filename-preview');
+      const exportBtn = document.getElementById('export-btn');
+
+      const screenEl = document.getElementById('screen');
+      const readoutEl = document.getElementById('size-readout');
+      const orientLabelEl = document.getElementById('orient-label');
+      const portraitBtn = document.getElementById('portrait-btn');
+      const landscapeBtn = document.getElementById('landscape-btn');
+      const langSelect = document.getElementById('lang-select');
+      const reloadBtn = document.getElementById('reload-btn');
+      const frameEl = document.getElementById('playable-frame');
+
+      // Studio state
+      let baseTemplateFilename = 'T_S_JPJB_var_Paint-Bubble-4629_Auto1_261127_Christy_AppLovin.html';
+      let baseTemplateHtml = '';
+      let customLevel = null; // null = default level 4629
+      let uploadedImageDataUri = '';
+      let uploadedImageEl = null;
+
+      function setStatus(msg, isError = false) {
+        statusNote.textContent = msg;
+        statusNote.classList.toggle('error', isError);
+      }
+
+      function getExportFilename() {
+        const lid = (levelIdInput.value || '4629').trim().replace(/[^a-zA-Z0-9_-]/g, '') || '4629';
+        return `T_S_JPJB_var_Paint-Bubble-${lid}_Auto1_${getTodayYYMMDD()}_Christy_AppLovin.html`;
+      }
+
+      const isLocalStudio =
+        location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+
+      function updateFilenamePreview() {
+        const fn = getExportFilename();
+        filenamePreview.textContent = isLocalStudio ? `~/Downloads/Paint bubble/${fn}` : fn;
+      }
+
+      function updateReadout() {
+        const rect = screenEl.getBoundingClientRect();
+        readoutEl.textContent = `${Math.round(rect.width)} × ${Math.round(rect.height)}`;
+      }
+
+      function setOrientation(isLandscape) {
+        screenEl.classList.toggle('landscape', isLandscape);
+        portraitBtn.classList.toggle('active', !isLandscape);
+        landscapeBtn.classList.toggle('active', isLandscape);
+        orientLabelEl.textContent = isLandscape ? '16:9 横屏' : '9:16 竖屏';
+        setTimeout(updateReadout, 210);
+      }
+
+      function buildInjectedHtml(forExport) {
+        if (!baseTemplateHtml) return '';
+        let html = baseTemplateHtml;
+
+        const levelOverride = customLevel
+          ? {
+              ...customLevel,
+              levelId: (levelIdInput.value || customLevel.levelId || '4629').trim(),
+              storeRedirectAfterColors: Math.max(1, parseInt(redirectAfterInput.value, 10) || 5),
+              artworkPreviewPath: uploadedImageDataUri ? '/assets/custom_level_preview.png' : '',
+            }
+          : null;
+
+        const CLOSE_SCRIPT = '<' + '/script>';
+        const assetsRegex = new RegExp('window\\.__EMBEDDED_ASSETS__=(\\{.*?\\});' + CLOSE_SCRIPT);
+        const escapeCloseScript = (str) => str.replace(new RegExp('<' + '/script', 'gi'), '<\\' + '/script');
+
+        // If custom preview image was uploaded, embed it cleanly into window.__EMBEDDED_ASSETS__
+        if (uploadedImageDataUri && levelOverride) {
+          html = html.replace(assetsRegex, (match, jsonStr) => {
+            try {
+              const assets = JSON.parse(jsonStr);
+              // Remove default level 4629 artwork PNG so exported file stays lightweight
+              delete assets['/assets/aistudio/level_4629_57fc4298.png'];
+              assets['/assets/custom_level_preview.png'] = uploadedImageDataUri;
+              const safe = escapeCloseScript(JSON.stringify(assets));
+              return `window.__EMBEDDED_ASSETS__=${safe};${CLOSE_SCRIPT}`;
+            } catch {
+              return match;
+            }
+          });
+        } else if (levelOverride && !uploadedImageDataUri) {
+          // Remove default mushroom house preview PNG when exporting a custom level without image
+          html = html.replace(assetsRegex, (match, jsonStr) => {
+            try {
+              const assets = JSON.parse(jsonStr);
+              delete assets['/assets/aistudio/level_4629_57fc4298.png'];
+              const safe = escapeCloseScript(JSON.stringify(assets));
+              return `window.__EMBEDDED_ASSETS__=${safe};${CLOSE_SCRIPT}`;
+            } catch {
+              return match;
+            }
+          });
+        }
+
+        const injectParts = [];
+        if (levelOverride) {
+          const safeLevel = escapeCloseScript(JSON.stringify(levelOverride));
+          injectParts.push(`window.__LEVEL_OVERRIDE__=${safeLevel};`);
+        } else if (uploadedImageDataUri) {
+          // Even on default level, allow replacing endcard image if user uploaded one
+          html = html.replace(assetsRegex, (match, jsonStr) => {
+            try {
+              const assets = JSON.parse(jsonStr);
+              assets['/assets/aistudio/level_4629_57fc4298.png'] = uploadedImageDataUri;
+              const safe = escapeCloseScript(JSON.stringify(assets));
+              return `window.__EMBEDDED_ASSETS__=${safe};${CLOSE_SCRIPT}`;
+            } catch {
+              return match;
+            }
+          });
+        }
+
+        // Only inject locale override in live preview (never in AppLovin export!)
+        if (!forExport && langSelect.value) {
+          injectParts.push(`window.__LOCALE_OVERRIDE__=${JSON.stringify(langSelect.value)};`);
+        }
+
+        if (injectParts.length > 0) {
+          html = html.replace(
+            'window.__IS_SINGLEFILE_PLAYABLE__=true;',
+            `window.__IS_SINGLEFILE_PLAYABLE__=true;${injectParts.join('')}`
+          );
+        }
+
+        return html;
+      }
+
+      function refreshPreview() {
+        updateFilenamePreview();
+        if (!baseTemplateHtml) return;
+        const previewHtml = buildInjectedHtml(false);
+        frameEl.srcdoc = previewHtml;
+      }
+
+      function renderPaletteEditor() {
+        paletteList.innerHTML = '';
+        if (!customLevel) {
+          paletteList.innerHTML =
+            '<div style="grid-column:1/-1;font-size:11px;color:#9ca3af;padding:4px 0;">导入自定义图案 JSON 后，可在此直接点击色块调整每个颜色的色值。</div>';
+          return;
+        }
+        customLevel.colors.forEach((c, idx) => {
+          const item = document.createElement('div');
+          item.className = 'swatch-item';
+          item.innerHTML = `
+            <input type="color" value="${c.baseHex}" data-idx="${idx}" title="点击修改 ${c.num} 号色" />
+            <div class="swatch-meta">
+              <span class="swatch-num">#${c.num} (tile ${c.id})</span>
+              <span class="swatch-sub">${c.count} 格 · ${c.baseHex}</span>
+            </div>
+          `;
+          const picker = item.querySelector('input[type="color"]');
+          picker.addEventListener('input', (ev) => {
+            const newHex = ev.target.value.toUpperCase();
+            customLevel.colors[idx] = buildBeadColor(c.id, c.num, newHex, c.count);
+            item.querySelector('.swatch-sub').textContent = `${c.count} 格 · ${newHex}`;
+          });
+          picker.addEventListener('change', () => refreshPreview());
+          paletteList.appendChild(item);
+        });
+      }
+
+      function sampleColorsFromUploadedImage() {
+        if (!customLevel || !uploadedImageEl) return;
+        const off = document.createElement('canvas');
+        const w = uploadedImageEl.naturalWidth || uploadedImageEl.width;
+        const h = uploadedImageEl.naturalHeight || uploadedImageEl.height;
+        if (!w || !h) return;
+        off.width = w;
+        off.height = h;
+        const ctx = off.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(uploadedImageEl, 0, 0, w, h);
+        const imgData = ctx.getImageData(0, 0, w, h).data;
+
+        const sums = {};
+        const cols = customLevel.gridCols;
+        const rows = customLevel.gridRows;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const id = customLevel.grid[r][c];
+            if (id === -1 || id === null || id === undefined) continue;
+            const px = Math.min(w - 1, Math.floor(((c + 0.5) / cols) * w));
+            const py = Math.min(h - 1, Math.floor(((r + 0.5) / rows) * h));
+            const i = (py * w + px) * 4;
+            if (!sums[id]) sums[id] = { r: 0, g: 0, b: 0, n: 0 };
+            sums[id].r += imgData[i];
+            sums[id].g += imgData[i + 1];
+            sums[id].b += imgData[i + 2];
+            sums[id].n++;
+          }
+        }
+
+        customLevel.colors = customLevel.colors.map((bc) => {
+          const s = sums[bc.id];
+          if (!s || s.n === 0) return bc;
+          const hex = rgbToHex(s.r / s.n, s.g / s.n, s.b / s.n);
+          return buildBeadColor(bc.id, bc.num, hex, bc.count);
+        });
+
+        renderPaletteEditor();
+        refreshPreview();
+      }
+
+      function parseLevelJson(text, filename) {
+        const data = JSON.parse(text);
+
+        // Format A: Standard game export { name, layoutSize: {x, y}, layout: [{ pos: {x, y}, tile }] }
+        if (data && data.layoutSize && Array.isArray(data.layout)) {
+          const cols = Number(data.layoutSize.x);
+          const rows = Number(data.layoutSize.y);
+          if (!cols || !rows) throw new Error('layoutSize 无效');
+
+          const grid = Array.from({ length: rows }, () => Array(cols).fill(-1));
+          const counts = new Map();
+          for (const item of data.layout) {
+            const x = Number(item.pos?.x);
+            const y = Number(item.pos?.y);
+            const tile = Number(item.tile);
+            if (y >= 0 && y < rows && x >= 0 && x < cols && Number.isFinite(tile)) {
+              grid[y][x] = tile;
+              counts.set(tile, (counts.get(tile) || 0) + 1);
+            }
+          }
+
+          // Order colors by descending cell count (largest regions first) for engaging playable flow
+          const sortedIds = Array.from(counts.keys()).sort((a, b) => counts.get(b) - counts.get(a));
+          const colors = sortedIds.map((id, i) => {
+            const defaultHex = KNOWN_TILE_HEX[id] || FALLBACK_PALETTE[i % FALLBACK_PALETTE.length];
+            return buildBeadColor(id, i + 1, defaultHex, counts.get(id));
+          });
+
+          const rawName = String(data.name || filename || 'custom');
+          const idMatch = rawName.match(/(\d+)/);
+          const levelId = idMatch ? idMatch[1] : rawName.replace(/\.json$/i, '');
+
+          return {
+            levelId,
+            title: rawName.replace(/\.json$/i, ''),
+            gridCols: cols,
+            gridRows: rows,
+            grid,
+            colors,
+            storeRedirectAfterColors: Math.min(5, Math.max(1, colors.length - 1)),
+          };
+        }
+
+        // Format B: Direct template JSON { levelId, grid: number[][], colors?: [...] }
+        if (data && Array.isArray(data.grid) && Array.isArray(data.grid[0])) {
+          const rows = data.grid.length;
+          const cols = data.grid[0].length;
+          const counts = new Map();
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const id = data.grid[r][c];
+              counts.set(id, (counts.get(id) || 0) + 1);
+            }
+          }
+          const colors = Array.isArray(data.colors) && data.colors.length > 0
+            ? data.colors.map((c, i) =>
+                c.topHex && c.botHex
+                  ? { ...c, num: c.num ?? i + 1, count: counts.get(c.id) ?? c.count ?? 0 }
+                  : buildBeadColor(c.id, c.num ?? i + 1, c.baseHex || FALLBACK_PALETTE[i % FALLBACK_PALETTE.length], counts.get(c.id) || 0)
+              )
+            : Array.from(counts.keys()).map((id, i) =>
+                buildBeadColor(id, i + 1, KNOWN_TILE_HEX[id] || FALLBACK_PALETTE[i % FALLBACK_PALETTE.length], counts.get(id))
+              );
+
+          const levelId = String(data.levelId || filename.match(/(\d+)/)?.[1] || 'custom');
+          return {
+            levelId,
+            title: data.title || `Level ${levelId}`,
+            gridCols: cols,
+            gridRows: rows,
+            grid: data.grid,
+            colors,
+            storeRedirectAfterColors: data.storeRedirectAfterColors ?? Math.min(5, Math.max(1, colors.length - 1)),
+          };
+        }
+
+        throw new Error('未识别的 JSON 格式：需要包含 layoutSize + layout 或二维 grid 数组');
+      }
+
+      function handleJsonFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            customLevel = parseLevelJson(String(reader.result || ''), file.name);
+            levelIdInput.value = customLevel.levelId;
+            redirectAfterInput.value = String(customLevel.storeRedirectAfterColors);
+            gridMeta.textContent = `${customLevel.gridCols} × ${customLevel.gridRows} · ${customLevel.colors.length}色`;
+            const paintableCount = customLevel.colors.reduce((s, c) => s + c.count, 0);
+            setStatus(`已导入 ${file.name}（关卡 ${customLevel.levelId}，可填 ${paintableCount} 格）`);
+            if (uploadedImageEl) {
+              sampleColorsFromUploadedImage();
+              resampleBtn.style.display = 'inline';
+            } else {
+              renderPaletteEditor();
+              refreshPreview();
+            }
+          } catch (err) {
+            setStatus(`JSON 解析失败：${err.message || err}`, true);
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      }
+
+      function handleImageFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          uploadedImageDataUri = String(reader.result || '');
+          const img = new Image();
+          img.onload = () => {
+            uploadedImageEl = img;
+            imgDropMain.textContent = `已加载：${file.name}`;
+            clearImgBtn.style.display = 'inline';
+            if (customLevel) {
+              resampleBtn.style.display = 'inline';
+              sampleColorsFromUploadedImage();
+            } else {
+              refreshPreview();
+            }
+          };
+          img.src = uploadedImageDataUri;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function bindDropzone(el, input, onFile) {
+        input.addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) onFile(e.target.files[0]);
+          input.value = '';
+        });
+        el.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          el.classList.add('dragover');
+        });
+        el.addEventListener('dragleave', () => el.classList.remove('dragover'));
+        el.addEventListener('drop', (e) => {
+          e.preventDefault();
+          el.classList.remove('dragover');
+          if (e.dataTransfer?.files?.[0]) onFile(e.dataTransfer.files[0]);
+        });
+      }
+
+      bindDropzone(jsonDropzone, jsonFileInput, handleJsonFile);
+      bindDropzone(imgDropzone, imgFileInput, handleImageFile);
+
+      clearImgBtn.addEventListener('click', () => {
+        uploadedImageDataUri = '';
+        uploadedImageEl = null;
+        imgDropMain.textContent = '点击或拖拽完成图 PNG / JPG（可选）';
+        clearImgBtn.style.display = 'none';
+        resampleBtn.style.display = 'none';
+        refreshPreview();
+      });
+
+      resampleBtn.addEventListener('click', sampleColorsFromUploadedImage);
+
+      resetDefaultBtn.addEventListener('click', () => {
+        customLevel = null;
+        uploadedImageDataUri = '';
+        uploadedImageEl = null;
+        levelIdInput.value = '4629';
+        redirectAfterInput.value = '5';
+        gridMeta.textContent = '31 × 30 · 10色';
+        imgDropMain.textContent = '点击或拖拽完成图 PNG / JPG（可选）';
+        clearImgBtn.style.display = 'none';
+        resampleBtn.style.display = 'none';
+        setStatus('当前已加载：默认关卡 4629（Mushroom House）');
+        renderPaletteEditor();
+        refreshPreview();
+      });
+
+      levelIdInput.addEventListener('input', updateFilenamePreview);
+      redirectAfterInput.addEventListener('change', refreshPreview);
+      portraitBtn.addEventListener('click', () => setOrientation(false));
+      landscapeBtn.addEventListener('click', () => setOrientation(true));
+      langSelect.addEventListener('change', refreshPreview);
+      reloadBtn.addEventListener('click', refreshPreview);
+
+      togglePanelBtn.addEventListener('click', () => {
+        const isCollapsed = studioPanel.classList.toggle('collapsed');
+        togglePanelBtn.textContent = isCollapsed ? '展开工作台' : '收起工作台';
+        setTimeout(updateReadout, 220);
+      });
+
+      exportBtn.addEventListener('click', async () => {
+        if (!baseTemplateHtml) return;
+        const outHtml = buildInjectedHtml(true);
+        const filename = getExportFilename();
+
+        if (isLocalStudio) {
+          exportBtn.disabled = true;
+          exportBtn.textContent = '导出中...';
+          try {
+            const res = await fetch('/api/export', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ filename, html: outHtml }),
+            });
+            const data = await res.json();
+            if (res.ok && data && data.ok) {
+              setStatus(`已导出至 ${data.relativePath}（${data.sizeKb} KB）`);
+              return;
+            }
+          } catch {
+            // Fall back to browser download
+          } finally {
+            exportBtn.disabled = false;
+            exportBtn.textContent = '一键导出 AppLovin 单文件 HTML';
+          }
+        }
+
+        const blob = new Blob([outHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        setStatus(`已导出并下载：${filename}`);
+      });
+
+      window.addEventListener('resize', updateReadout);
+      updateReadout();
+      updateFilenamePreview();
+      renderPaletteEditor();
+
+      // Decrypt AES-256-GCM encrypted template (`template.enc`) with user password via Web Crypto API
+      const authGate = document.getElementById('auth-gate');
+      const authForm = document.getElementById('auth-form');
+      const authPasswordInput = document.getElementById('auth-password');
+      const authSubmitBtn = document.getElementById('auth-submit');
+      const authErrorEl = document.getElementById('auth-error');
+      const lockBtn = document.getElementById('lock-btn');
+      const SESSION_KEY = 'jb_studio_unlock_pw';
+
+      let encryptedTemplateBuf = null;
+
+      async function getEncryptedBuf() {
+        if (encryptedTemplateBuf) return encryptedTemplateBuf;
+        const res = await fetch('./template.enc?t=' + Date.now());
+        if (!res.ok) throw new Error('无法加载加密底模文件');
+        encryptedTemplateBuf = await res.arrayBuffer();
+        return encryptedTemplateBuf;
+      }
+
+      async function decryptTemplateWithPassword(password) {
+        const raw = new Uint8Array(await getEncryptedBuf());
+        const salt = raw.slice(0, 16);
+        const iv = raw.slice(16, 28);
+        const ciphertextAndTag = raw.slice(28);
+
+        const baseKey = await crypto.subtle.importKey(
+          'raw',
+          new TextEncoder().encode(password),
+          'PBKDF2',
+          false,
+          ['deriveKey']
+        );
+        const aesKey = await crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt, iterations: 200000, hash: 'SHA-256' },
+          baseKey,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['decrypt']
+        );
+        const plainBuf = await crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv },
+          aesKey,
+          ciphertextAndTag
+        );
+        return new TextDecoder().decode(plainBuf);
+      }
+
+      async function tryUnlock(password, silent = false) {
+        if (!password) return;
+        authSubmitBtn.disabled = true;
+        authSubmitBtn.textContent = '解密中...';
+        if (!silent) authErrorEl.textContent = '';
+        try {
+          baseTemplateHtml = await decryptTemplateWithPassword(password);
+          sessionStorage.setItem(SESSION_KEY, password);
+          authGate.classList.add('hidden');
+          authPasswordInput.value = '';
+          refreshPreview();
+        } catch {
+          sessionStorage.removeItem(SESSION_KEY);
+          if (!silent) authErrorEl.textContent = '密码错误，请重新输入';
+        } finally {
+          authSubmitBtn.disabled = false;
+          authSubmitBtn.textContent = '解锁进入';
+        }
+      }
+
+      authForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        void tryUnlock(authPasswordInput.value);
+      });
+
+      lockBtn.addEventListener('click', () => {
+        sessionStorage.removeItem(SESSION_KEY);
+        baseTemplateHtml = '';
+        frameEl.srcdoc = '';
+        authErrorEl.textContent = '';
+        authGate.classList.remove('hidden');
+        authPasswordInput.focus();
+      });
+
+      const savedPw = sessionStorage.getItem(SESSION_KEY);
+      if (savedPw) {
+        void tryUnlock(savedPw, true);
+      } else {
+        authPasswordInput.focus();
+      }
+    </script>
+  </body>
+</html>
