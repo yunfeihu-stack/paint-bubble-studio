@@ -15,65 +15,233 @@
         width: 100%;
         height: 100%;
         overflow: hidden;
-        background: radial-gradient(circle at 60% 20%, #242836 0%, #12141c 100%);
-        color: #f3f4f6;
+        background: radial-gradient(circle at 30% 20%, #fffaf0 0%, #efe3cb 100%);
+        color: #2d241b;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", sans-serif;
         display: flex;
       }
 
-      /* Left Studio Panel */
+      /* Left Live Preview Stage (Template 2 style) */
+      .stage {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 18px 24px 24px;
+        position: relative;
+        background: radial-gradient(circle at 30% 20%, #fffaf0 0%, #efe3cb 100%);
+      }
+      .toolbar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        padding: 5px 8px;
+        border-radius: 999px;
+        background: rgba(255, 253, 248, 0.92);
+        border: 1px solid #e5d4b3;
+        box-shadow: 0 6px 20px rgba(72, 48, 16, 0.08);
+        font-size: 12px;
+        color: #5b4428;
+        flex-shrink: 0;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 700;
+        color: #3a260f;
+        padding: 0 4px;
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #27a811;
+        box-shadow: 0 0 8px rgba(39, 168, 17, 0.55);
+      }
+      .dim {
+        color: #8d7350;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+      }
+      .sep {
+        width: 1px;
+        height: 14px;
+        background: #e5d4b3;
+        margin: 0 2px;
+      }
+      .btn,
+      .lang-select {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: #5b4428;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 6px 12px;
+        border-radius: 999px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.16s ease;
+      }
+      .lang-select {
+        background: #fff8e8;
+        border: 1px solid #e2c995;
+        color: #6d4c1c;
+        padding: 5px 11px;
+      }
+      .lang-select option {
+        background: #fffdf8;
+        color: #2d241b;
+      }
+      .btn:hover,
+      .lang-select:hover {
+        background: #f6ebd5;
+        color: #2b1d0d;
+      }
+      .btn:active {
+        transform: scale(0.97);
+      }
+      .btn.active {
+        background: #e5930b;
+        color: #fff;
+        font-weight: 700;
+        box-shadow: 0 2px 8px rgba(229, 147, 11, 0.35);
+      }
+      .phone-shell {
+        position: relative;
+        padding: 10px;
+        border-radius: 34px;
+        background: #1b1712;
+        box-shadow:
+          0 24px 60px rgba(45, 29, 8, 0.28),
+          0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: width 0.24s ease, height 0.24s ease;
+      }
+      .screen-wrap {
+        width: min(calc((100vh - 110px) * 9 / 16), calc(100vw - 470px), 440px);
+        aspect-ratio: 9 / 16;
+        border-radius: 25px;
+        overflow: hidden;
+        background: #f6f4ef;
+        position: relative;
+        transition: width 0.22s ease;
+      }
+      body.panel-collapsed .screen-wrap {
+        width: min(calc((100vh - 110px) * 9 / 16), calc(100vw - 64px), 450px);
+      }
+      .screen-wrap.landscape {
+        width: min(calc(100vw - 470px), calc((100vh - 110px) * 16 / 9), 780px);
+        aspect-ratio: 16 / 9;
+      }
+      body.panel-collapsed .screen-wrap.landscape {
+        width: min(calc(100vw - 64px), calc((100vh - 110px) * 16 / 9), 820px);
+      }
+      .notch-pill {
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 88px;
+        height: 20px;
+        border-radius: 999px;
+        background: #1b1712;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        pointer-events: none;
+        z-index: 10;
+      }
+      .screen-wrap.landscape .notch-pill {
+        top: 50%;
+        left: 8px;
+        transform: translateY(-50%);
+        width: 20px;
+        height: 88px;
+      }
+      iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        display: block;
+        background: #f6f4ef;
+      }
+
+      /* Right Studio Panel (Template 2 style: 420px warm cream-gold) */
       .studio-panel {
-        width: 336px;
+        width: 420px;
+        max-width: 46vw;
         flex-shrink: 0;
         height: 100%;
-        background: rgba(20, 23, 32, 0.94);
-        border-right: 1px solid rgba(255, 255, 255, 0.1);
+        background: #fffdf8;
+        border-left: 1px solid #e5d4b3;
         display: flex;
         flex-direction: column;
         overflow: hidden;
-        transition: margin-left 200ms ease;
+        box-shadow: -8px 0 30px rgba(72, 48, 16, 0.06);
+        transition: margin-right 200ms ease;
       }
       .studio-panel.collapsed {
-        margin-left: -336px;
+        margin-right: -420px;
       }
       .panel-header {
-        padding: 14px 16px 12px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 18px 20px 14px;
+        border-bottom: 1px solid #efe2c6;
+        background: linear-gradient(135deg, #fff9ea 0%, #fcefd2 100%);
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         justify-content: space-between;
-        gap: 8px;
+        gap: 10px;
       }
-      .panel-title {
-        font-size: 14px;
-        font-weight: 700;
-        color: #fff;
+      .panel-title-wrap h1 {
+        font-size: 17px;
+        font-weight: 800;
+        color: #3a260f;
+        letter-spacing: -0.01em;
         display: flex;
         align-items: center;
         gap: 8px;
       }
-      .panel-title .pill {
-        font-size: 10px;
-        font-weight: 600;
-        padding: 2px 7px;
+      .panel-title-wrap p {
+        margin-top: 4px;
+        font-size: 12px;
+        color: #7e6340;
+      }
+      .pill {
+        font-size: 10.5px;
+        font-weight: 800;
+        padding: 2px 8px;
         border-radius: 999px;
-        background: rgba(52, 211, 153, 0.18);
-        color: #6ee7b7;
-        border: 1px solid rgba(52, 211, 153, 0.35);
+        background: #fff8e8;
+        color: #8a5607;
+        border: 1px solid #e2c995;
+      }
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
       }
       .panel-body {
         flex: 1;
         overflow-y: auto;
-        padding: 14px 16px;
+        padding: 18px 20px 24px;
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: 18px;
       }
       .panel-body::-webkit-scrollbar {
         width: 6px;
       }
       .panel-body::-webkit-scrollbar-thumb {
-        background: rgba(255, 255, 255, 0.15);
+        background: #e5d4b3;
         border-radius: 999px;
       }
       .section {
@@ -82,95 +250,110 @@
         gap: 8px;
       }
       .section-label {
-        font-size: 11px;
-        font-weight: 600;
-        color: #9ca3af;
-        letter-spacing: 0.03em;
+        font-size: 13px;
+        font-weight: 800;
+        color: #3d2a13;
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 8px;
+      }
+      .meta-badge {
+        font-size: 11px;
+        font-weight: 700;
+        color: #8a5607;
+        background: #fff8e8;
+        border: 1px solid #e2c995;
+        border-radius: 8px;
+        padding: 3px 8px;
       }
       .dropzone {
-        border: 1.5px dashed rgba(255, 255, 255, 0.22);
-        border-radius: 12px;
-        padding: 12px;
-        background: rgba(255, 255, 255, 0.04);
+        border: 2px dashed #dfb361;
+        border-radius: 14px;
+        padding: 15px 14px;
+        background: #fffaf0;
         text-align: center;
         cursor: pointer;
-        transition: border-color 140ms ease, background 140ms ease;
+        transition: all 0.16s ease;
+        display: block;
       }
       .dropzone:hover,
       .dropzone.dragover {
-        border-color: #34d399;
-        background: rgba(52, 211, 153, 0.08);
+        border-color: #d98200;
+        background: #fff3d6;
       }
       .dropzone-main {
-        font-size: 12px;
-        font-weight: 600;
-        color: #f3f4f6;
+        font-size: 13px;
+        font-weight: 700;
+        color: #7c4c06;
       }
       .dropzone-sub {
-        margin-top: 3px;
-        font-size: 11px;
-        color: #9ca3af;
+        margin-top: 4px;
+        font-size: 11.5px;
+        color: #8e7553;
+        line-height: 1.45;
       }
       .dropzone input[type="file"] {
         display: none;
       }
       .status-note {
-        font-size: 11px;
-        line-height: 1.4;
-        padding: 7px 10px;
-        border-radius: 8px;
-        background: rgba(52, 211, 153, 0.12);
-        border: 1px solid rgba(52, 211, 153, 0.25);
-        color: #a7f3d0;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.45;
+        padding: 9px 12px;
+        border-radius: 10px;
+        background: #ecfdf5;
+        border: 1px solid #bbf7d0;
+        color: #065f46;
       }
       .status-note.error {
-        background: rgba(248, 113, 113, 0.14);
-        border-color: rgba(248, 113, 113, 0.35);
-        color: #fecaca;
+        background: #fff1f2;
+        border-color: #fecdd3;
+        color: #be123c;
       }
       .row-2 {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 8px;
+        gap: 10px;
       }
       .field {
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 5px;
       }
       .field label {
-        font-size: 11px;
-        color: #9ca3af;
+        font-size: 12px;
+        font-weight: 700;
+        color: #5b4428;
       }
       .field input {
         width: 100%;
-        padding: 6px 9px;
-        border-radius: 8px;
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        background: rgba(255, 255, 255, 0.06);
-        color: #fff;
-        font-size: 12px;
+        padding: 9px 11px;
+        border-radius: 10px;
+        border: 1px solid #ddc89f;
+        background: #fff;
+        color: #2d241b;
+        font-size: 13px;
         outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
       }
       .field input:focus {
-        border-color: #34d399;
+        border-color: #e5930b;
+        box-shadow: 0 0 0 3px rgba(229, 147, 11, 0.14);
       }
       .palette-list {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
-        gap: 6px;
+        gap: 7px;
       }
       .swatch-item {
         display: flex;
         align-items: center;
-        gap: 7px;
-        padding: 5px 7px;
-        border-radius: 9px;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        gap: 8px;
+        padding: 6px 8px;
+        border-radius: 10px;
+        background: #fff;
+        border: 1px solid #ebdcc0;
       }
       .swatch-item input[type="color"] {
         width: 24px;
@@ -186,218 +369,117 @@
         padding: 0;
       }
       .swatch-item input[type="color"]::-webkit-color-swatch {
-        border: 1.5px solid rgba(255, 255, 255, 0.45);
+        border: 1.5px solid rgba(0, 0, 0, 0.16);
         border-radius: 50%;
       }
       .swatch-meta {
         min-width: 0;
         display: flex;
         flex-direction: column;
-        line-height: 1.2;
+        line-height: 1.25;
       }
       .swatch-num {
-        font-size: 11px;
-        font-weight: 700;
-        color: #f3f4f6;
+        font-size: 11.5px;
+        font-weight: 800;
+        color: #3d2a13;
       }
       .swatch-sub {
-        font-size: 10px;
-        color: #9ca3af;
+        font-size: 10.5px;
+        color: #8d7350;
         font-variant-numeric: tabular-nums;
       }
       .panel-footer {
-        padding: 12px 16px 14px;
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 14px 20px 18px;
+        border-top: 1px solid #efe2c6;
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        background: rgba(16, 18, 26, 0.96);
+        gap: 10px;
+        background: #fffaf0;
+      }
+      .size-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        color: #6d573b;
+      }
+      .size-ok {
+        color: #15803d;
+        font-weight: 800;
+      }
+      .size-warn {
+        color: #b45309;
+        font-weight: 800;
+      }
+      .size-bad {
+        color: #be123c;
+        font-weight: 800;
       }
       .filename-preview {
-        font-size: 10px;
-        color: #9ca3af;
+        font-size: 11px;
+        color: #7c5c32;
         word-break: break-all;
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        background: rgba(255, 255, 255, 0.04);
-        padding: 6px 8px;
-        border-radius: 7px;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: #fff;
+        padding: 7px 10px;
+        border-radius: 9px;
+        border: 1px solid #ebdcc0;
       }
       .export-primary {
         width: 100%;
-        padding: 9px 12px;
+        padding: 13px 16px;
         border: none;
-        border-radius: 10px;
-        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        border-radius: 14px;
+        background: linear-gradient(180deg, #5cd62a 0%, #27a811 100%);
         color: #fff;
-        font-size: 13px;
-        font-weight: 700;
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 0.02em;
         cursor: pointer;
-        box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
-        transition: transform 100ms ease, filter 140ms ease;
+        box-shadow: 0 4px 0 #166b06, 0 8px 18px rgba(39, 168, 17, 0.25);
+        transition: transform 0.1s ease, filter 0.15s ease;
       }
       .export-primary:hover {
-        filter: brightness(1.08);
+        filter: brightness(1.04);
       }
       .export-primary:active {
-        transform: scale(0.98);
+        transform: translateY(2px);
+        box-shadow: 0 2px 0 #166b06, 0 4px 10px rgba(39, 168, 17, 0.22);
+      }
+      .export-primary:disabled {
+        opacity: 0.6;
+        cursor: wait;
       }
       .link-btn {
-        background: none;
-        border: none;
-        color: #6ee7b7;
+        border: 1px solid #e2c995;
+        background: #fff8e8;
+        color: #8a5607;
+        border-radius: 8px;
+        padding: 4px 9px;
         font-size: 11px;
-        cursor: pointer;
-        text-decoration: underline;
-      }
-
-      /* Right Live Preview Stage */
-      .stage {
-        flex: 1;
-        min-width: 0;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 12px;
-        padding: 12px 16px;
-        position: relative;
-      }
-      .toolbar {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 7px;
-        padding: 6px 12px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.08);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        backdrop-filter: blur(10px);
-        font-size: 12px;
-        color: #e5e7eb;
-        flex-shrink: 0;
-      }
-      .badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-weight: 600;
-      }
-      .dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #34d399;
-        box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
-      }
-      .dim {
-        color: #9ca3af;
-        font-variant-numeric: tabular-nums;
-      }
-      .sep {
-        width: 1px;
-        height: 14px;
-        background: rgba(255, 255, 255, 0.16);
-      }
-      .btn,
-      .lang-select {
-        appearance: none;
-        border: none;
-        background: rgba(255, 255, 255, 0.1);
-        color: #f9fafb;
-        font-size: 12px;
-        font-weight: 500;
-        padding: 4px 10px;
-        border-radius: 999px;
+        font-weight: 700;
         cursor: pointer;
         text-decoration: none;
-        transition: background 140ms ease, transform 100ms ease;
+        transition: background 0.14s ease;
       }
-      .lang-select option {
-        background: #1f2430;
-        color: #f9fafb;
+      .link-btn:hover {
+        background: #ffefc7;
       }
-      .btn:hover,
-      .lang-select:hover {
-        background: rgba(255, 255, 255, 0.18);
+      .link-btn.danger {
+        color: #be123c;
+        border-color: #fecdd3;
+        background: #fff1f2;
       }
-      .btn:active {
-        transform: scale(0.96);
-      }
-      .btn.active {
-        background: #34d399;
-        color: #0b1220;
-        font-weight: 700;
-      }
-      .phone-shell {
-        position: relative;
-        padding: 10px;
-        border-radius: 36px;
-        background: linear-gradient(145deg, #2d3140 0%, #161820 100%);
-        box-shadow:
-          0 28px 70px rgba(0, 0, 0, 0.6),
-          0 0 0 1px rgba(255, 255, 255, 0.12),
-          inset 0 1px 1px rgba(255, 255, 255, 0.16);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .screen-wrap {
-        width: min(calc((100vh - 86px) * 9 / 16), calc(100vw - 380px), 440px);
-        aspect-ratio: 9 / 16;
-        border-radius: 26px;
-        overflow: hidden;
-        background: #f6f4ef;
-        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
-        position: relative;
-        transition: width 180ms ease;
-      }
-      .studio-panel.collapsed + .stage .screen-wrap {
-        width: min(calc((100vh - 86px) * 9 / 16), calc(100vw - 56px), 450px);
-      }
-      .screen-wrap.landscape {
-        width: min(calc(100vw - 384px), calc((100vh - 86px) * 16 / 9), 780px);
-        aspect-ratio: 16 / 9;
-      }
-      .studio-panel.collapsed + .stage .screen-wrap.landscape {
-        width: min(calc(100vw - 56px), calc((100vh - 86px) * 16 / 9), 800px);
-      }
-      .notch-pill {
-        position: absolute;
-        top: 8px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 92px;
-        height: 22px;
-        border-radius: 999px;
-        background: #111318;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-        pointer-events: none;
-        z-index: 10;
-      }
-      .screen-wrap.landscape .notch-pill {
-        top: 50%;
-        left: 8px;
-        transform: translateY(-50%);
-        width: 22px;
-        height: 92px;
-      }
-      iframe {
-        width: 100%;
-        height: 100%;
-        border: 0;
-        display: block;
-        background: #f6f4ef;
+      .link-btn.danger:hover {
+        background: #ffe4e6;
       }
 
-      /* AES-256-GCM Password Gate Overlay */
+      /* AES-256-GCM Password Gate Overlay (Template 2 warm cream-gold style) */
       .auth-gate {
         position: fixed;
         inset: 0;
         z-index: 9999;
-        background: radial-gradient(circle at 50% 25%, #23283a 0%, #0f1118 100%);
+        background: radial-gradient(circle at 30% 20%, #fffaf0 0%, #efe3cb 100%);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -408,12 +490,12 @@
       }
       .auth-card {
         width: 100%;
-        max-width: 360px;
-        padding: 28px 24px 24px;
-        border-radius: 20px;
-        background: rgba(24, 28, 40, 0.92);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+        max-width: 380px;
+        padding: 32px 28px 28px;
+        border-radius: 24px;
+        background: #fffdf8;
+        border: 1px solid #e5d4b3;
+        box-shadow: 0 22px 54px rgba(72, 48, 16, 0.14);
         display: flex;
         flex-direction: column;
         gap: 14px;
@@ -423,57 +505,58 @@
         display: inline-flex;
         align-self: center;
         align-items: center;
-        gap: 6px;
-        padding: 4px 11px;
-        border-radius: 999px;
-        font-size: 11px;
-        font-weight: 600;
-        color: #6ee7b7;
-        background: rgba(52, 211, 153, 0.14);
-        border: 1px solid rgba(52, 211, 153, 0.3);
+        justify-content: center;
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
+        font-size: 24px;
+        background: linear-gradient(135deg, #fff4d2 0%, #f9dc94 100%);
+        border: 1px solid #e6c57a;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
       }
       .auth-title {
-        font-size: 18px;
-        font-weight: 700;
-        color: #fff;
+        font-size: 19px;
+        font-weight: 800;
+        color: #3a260f;
       }
       .auth-sub {
-        font-size: 12px;
-        color: #9ca3af;
+        font-size: 12.5px;
+        color: #7e6340;
         line-height: 1.5;
       }
       .auth-form {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 12px;
         margin-top: 4px;
       }
       .auth-input {
         width: 100%;
-        padding: 11px 14px;
-        border-radius: 11px;
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        background: rgba(255, 255, 255, 0.06);
-        color: #fff;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1.5px solid #ddc89f;
+        background: #fff;
+        color: #2d241b;
         font-size: 14px;
         outline: none;
         text-align: center;
         letter-spacing: 0.04em;
       }
       .auth-input:focus {
-        border-color: #34d399;
+        border-color: #e5930b;
+        box-shadow: 0 0 0 3px rgba(229, 147, 11, 0.16);
       }
       .auth-btn {
         width: 100%;
-        padding: 11px 14px;
+        padding: 12px 14px;
         border: none;
-        border-radius: 11px;
-        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        border-radius: 14px;
+        background: linear-gradient(180deg, #5cd62a 0%, #27a811 100%);
         color: #fff;
-        font-size: 14px;
-        font-weight: 700;
+        font-size: 15px;
+        font-weight: 800;
         cursor: pointer;
-        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28);
+        box-shadow: 0 4px 0 #166b06, 0 8px 18px rgba(39, 168, 17, 0.25);
       }
       .auth-btn:disabled {
         opacity: 0.6;
@@ -482,7 +565,26 @@
       .auth-error {
         min-height: 16px;
         font-size: 12px;
-        color: #fca5a5;
+        font-weight: 600;
+        color: #be123c;
+      }
+
+      @media (max-width: 900px) {
+        html,
+        body {
+          flex-direction: column;
+          height: auto;
+          overflow: auto;
+        }
+        .stage {
+          min-height: 70vh;
+        }
+        .studio-panel {
+          width: 100%;
+          max-width: none;
+          border-left: none;
+          border-top: 1px solid #e5d4b3;
+        }
       }
     </style>
   </head>
@@ -490,9 +592,9 @@
     <!-- Encrypted Access Gate -->
     <div id="auth-gate" class="auth-gate">
       <div class="auth-card">
-        <span class="auth-badge">🔒 AES-256 加密保护</span>
+        <span class="auth-badge" aria-hidden="true">🔒</span>
         <div class="auth-title">Jewel Bloom 试玩工作台</div>
-        <div class="auth-sub">请输入访问密码以解密并进入工作台</div>
+        <div class="auth-sub">仅限内部使用，请输入访问密码解锁</div>
         <form id="auth-form" class="auth-form">
           <input
             id="auth-password"
@@ -502,21 +604,65 @@
             autocomplete="current-password"
             required
           />
-          <button id="auth-submit" class="auth-btn" type="submit">解锁进入</button>
+          <button id="auth-submit" class="auth-btn" type="submit">验证并进入</button>
         </form>
         <div id="auth-error" class="auth-error"></div>
       </div>
     </div>
-    <!-- Left Level Import & Export Studio Panel -->
+
+    <!-- Left Interactive Phone Preview Stage -->
+    <main class="stage">
+      <div class="toolbar">
+        <button id="portrait-btn" class="btn active" type="button">竖屏 9:16</button>
+        <button id="landscape-btn" class="btn" type="button">横屏 16:9</button>
+        <span class="sep"></span>
+        <select id="lang-select" class="lang-select" title="切换预览语言（实际投放自动匹配设备语言）">
+          <option value="">自动（设备语言）</option>
+          <option value="en">English</option>
+          <option value="zh-CN">简体中文</option>
+          <option value="zh-TW">繁體中文</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+          <option value="es">Español</option>
+          <option value="pt">Português</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+          <option value="ru">Русский</option>
+          <option value="ar">العربية</option>
+        </select>
+        <button id="reload-btn" class="btn" type="button">↻ 重新开始</button>
+        <span class="sep"></span>
+        <span class="badge"><span class="dot"></span><span id="orient-label">9:16 竖屏</span></span>
+        <span id="size-readout" class="dim">9:16</span>
+        <span class="sep"></span>
+        <button id="toggle-panel-btn" class="btn" type="button">收起工坊</button>
+      </div>
+
+      <div class="phone-shell">
+        <div id="screen" class="screen-wrap">
+          <div class="notch-pill" aria-hidden="true"></div>
+          <iframe
+            id="playable-frame"
+            title="Jewel Bloom Playable Preview"
+            allow="autoplay"
+          ></iframe>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Level Import & Export Studio Panel (Template 2 style) -->
     <aside id="studio-panel" class="studio-panel">
       <div class="panel-header">
-        <div class="panel-title">
-          <span>关卡模版工作台</span>
-          <span class="pill">AppLovin</span>
+        <div class="panel-title-wrap">
+          <h1>
+            <span>Jewel Bloom 试玩替换工坊</span>
+            <span class="pill">塑料泡泡</span>
+          </h1>
+          <p>上传关卡 JSON 与完成图，实时预览并一键导出 AppLovin 单文件</p>
         </div>
-        <div style="display:flex;align-items:center;gap:10px;">
+        <div class="header-actions">
           <button id="reset-default-btn" class="link-btn" type="button" title="恢复默认蘑菇屋关卡">恢复默认</button>
-          <button id="lock-btn" class="link-btn" type="button" style="color:#fca5a5;" title="锁定工作台">锁定</button>
+          <button id="lock-btn" class="link-btn danger" type="button" title="锁定工作台">锁定</button>
         </div>
       </div>
 
@@ -525,7 +671,7 @@
         <div class="section">
           <div class="section-label">
             <span>1. 导入图案 JSON</span>
-            <span id="grid-meta">31 × 30 · 10色</span>
+            <span id="grid-meta" class="meta-badge">31 × 30 · 10色</span>
           </div>
           <label id="json-dropzone" class="dropzone">
             <div class="dropzone-main">点击或拖拽 level_XXXX.json 到此处</div>
@@ -574,50 +720,14 @@
       </div>
 
       <div class="panel-footer">
+        <div class="size-row">
+          <span>导出包体大小（AppLovin 上限 5.00 MB）</span>
+          <span id="pkg-size-text" class="size-ok">—</span>
+        </div>
         <div id="filename-preview" class="filename-preview"></div>
-        <button id="export-btn" class="export-primary" type="button">一键导出 AppLovin 单文件 HTML</button>
+        <button id="export-btn" class="export-primary" type="button">导出 AppLovin 单文件 HTML</button>
       </div>
     </aside>
-
-    <!-- Right Interactive Phone Preview Stage -->
-    <main class="stage">
-      <div class="toolbar">
-        <button id="toggle-panel-btn" class="btn" type="button">收起工作台</button>
-        <span class="sep"></span>
-        <span class="badge"><span class="dot"></span><span id="orient-label">9:16 竖屏</span></span>
-        <span id="size-readout" class="dim">9:16</span>
-        <span class="sep"></span>
-        <button id="portrait-btn" class="btn active" type="button">竖屏 9:16</button>
-        <button id="landscape-btn" class="btn" type="button">横屏 16:9</button>
-        <span class="sep"></span>
-        <select id="lang-select" class="lang-select" title="切换预览语言（实际投放自动匹配设备语言）">
-          <option value="">自动（设备语言）</option>
-          <option value="en">English</option>
-          <option value="zh-CN">简体中文</option>
-          <option value="zh-TW">繁體中文</option>
-          <option value="ja">日本語</option>
-          <option value="ko">한국어</option>
-          <option value="es">Español</option>
-          <option value="pt">Português</option>
-          <option value="fr">Français</option>
-          <option value="de">Deutsch</option>
-          <option value="ru">Русский</option>
-          <option value="ar">العربية</option>
-        </select>
-        <button id="reload-btn" class="btn" type="button">重新开始</button>
-      </div>
-
-      <div class="phone-shell">
-        <div id="screen" class="screen-wrap">
-          <div class="notch-pill" aria-hidden="true"></div>
-          <iframe
-            id="playable-frame"
-            title="Jewel Bloom Playable Preview"
-            allow="autoplay"
-          ></iframe>
-        </div>
-      </div>
-    </main>
 
     <script>
       // Known tile ID -> color defaults from level 4629 + vivid fallback palette for arbitrary new tile IDs
@@ -831,18 +941,27 @@
         return html;
       }
 
+      function updatePackageSizeReadout(htmlStr) {
+        const sizeEl = document.getElementById('pkg-size-text');
+        if (!sizeEl || !htmlStr) return;
+        const mb = new Blob([htmlStr]).size / (1024 * 1024);
+        sizeEl.textContent = `${mb.toFixed(2)} MB`;
+        sizeEl.className = mb <= 4.5 ? 'size-ok' : mb <= 5.0 ? 'size-warn' : 'size-bad';
+      }
+
       function refreshPreview() {
         updateFilenamePreview();
         if (!baseTemplateHtml) return;
         const previewHtml = buildInjectedHtml(false);
         frameEl.srcdoc = previewHtml;
+        updatePackageSizeReadout(buildInjectedHtml(true));
       }
 
       function renderPaletteEditor() {
         paletteList.innerHTML = '';
         if (!customLevel) {
           paletteList.innerHTML =
-            '<div style="grid-column:1/-1;font-size:11px;color:#9ca3af;padding:4px 0;">导入自定义图案 JSON 后，可在此直接点击色块调整每个颜色的色值。</div>';
+            '<div style="grid-column:1/-1;font-size:11.5px;color:#8d7350;padding:4px 0;">导入自定义图案 JSON 后，可在此直接点击色块调整每个颜色的色值。</div>';
           return;
         }
         customLevel.colors.forEach((c, idx) => {
@@ -1088,7 +1207,8 @@
 
       togglePanelBtn.addEventListener('click', () => {
         const isCollapsed = studioPanel.classList.toggle('collapsed');
-        togglePanelBtn.textContent = isCollapsed ? '展开工作台' : '收起工作台';
+        document.body.classList.toggle('panel-collapsed', isCollapsed);
+        togglePanelBtn.textContent = isCollapsed ? '展开工坊' : '收起工坊';
         setTimeout(updateReadout, 220);
       });
 
@@ -1235,7 +1355,7 @@
           if (!silent) authErrorEl.textContent = '密码错误，请重新输入';
         } finally {
           authSubmitBtn.disabled = false;
-          authSubmitBtn.textContent = '解锁进入';
+          authSubmitBtn.textContent = '验证并进入';
         }
       }
 
