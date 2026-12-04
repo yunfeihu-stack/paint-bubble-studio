@@ -1183,19 +1183,55 @@
         return new TextDecoder().decode(plainBuf);
       }
 
+      const isEmbeddedInHub = window.parent && window.parent !== window;
+      if (isEmbeddedInHub && lockBtn) {
+        lockBtn.style.display = 'none';
+      }
+
+      function readSharedPassword() {
+        try {
+          if (isEmbeddedInHub && window.parent.__JB_HUB_PW__) {
+            return String(window.parent.__JB_HUB_PW__);
+          }
+        } catch {
+          // Ignore cross-origin parent access
+        }
+        try {
+          return sessionStorage.getItem(SESSION_KEY) || '';
+        } catch {
+          return '';
+        }
+      }
+
       async function tryUnlock(password, silent = false) {
         if (!password) return;
-        authSubmitBtn.disabled = true;
-        authSubmitBtn.textContent = '解密中...';
-        if (!silent) authErrorEl.textContent = '';
+        if (silent) {
+          // Hide password prompt immediately while decrypting so user never sees a second password gate
+          authGate.classList.add('hidden');
+          setStatus('正在解密加载试玩底模...');
+        } else {
+          authSubmitBtn.disabled = true;
+          authSubmitBtn.textContent = '解密中...';
+          authErrorEl.textContent = '';
+        }
         try {
           baseTemplateHtml = await decryptTemplateWithPassword(password);
-          sessionStorage.setItem(SESSION_KEY, password);
+          try {
+            sessionStorage.setItem(SESSION_KEY, password);
+          } catch {
+            // Ignore storage restrictions
+          }
           authGate.classList.add('hidden');
           authPasswordInput.value = '';
+          setStatus('当前已加载：默认关卡 4629（Mushroom House）');
           refreshPreview();
         } catch {
-          sessionStorage.removeItem(SESSION_KEY);
+          try {
+            sessionStorage.removeItem(SESSION_KEY);
+          } catch {
+            // Ignore
+          }
+          authGate.classList.remove('hidden');
           if (!silent) authErrorEl.textContent = '密码错误，请重新输入';
         } finally {
           authSubmitBtn.disabled = false;
@@ -1217,9 +1253,21 @@
         authPasswordInput.focus();
       });
 
-      const savedPw = sessionStorage.getItem(SESSION_KEY);
+      window.addEventListener('message', (e) => {
+        if (e.origin === location.origin && e.data && e.data.type === 'JB_HUB_UNLOCK' && e.data.password) {
+          if (!baseTemplateHtml) {
+            void tryUnlock(String(e.data.password), true);
+          }
+        }
+      });
+
+      const savedPw = readSharedPassword();
       if (savedPw) {
         void tryUnlock(savedPw, true);
+      } else if (isEmbeddedInHub) {
+        // Wait briefly for parent Hub postMessage without flashing the password gate
+        authGate.classList.add('hidden');
+        setStatus('正在同步主平台授权...');
       } else {
         authPasswordInput.focus();
       }
